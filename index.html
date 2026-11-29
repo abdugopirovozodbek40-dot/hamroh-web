@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1D3A7A">
+<title>Hamroh — AI-hamroh</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6EA;--sf:#FFFFFF;--ink:#14213D;--mu:#5B6B82;--lp:#1D3A7A;--fz:#14A89E;--fzd:#0B6E74;--ol:#D5A71C;--qz:#B8322A;--ln:#EADFC8;--on:#0B1A2E;--sh:0 10px 28px rgba(20,33,61,.08);--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M38 20L27.4 23.1L32.7 32.7L23.1 27.4L20 38L16.9 27.4L7.3 32.7L12.6 23.1L2 20L12.6 16.9L7.3 7.3L16.9 12.6L20 2L23.1 12.6L32.7 7.3L27.4 16.9Z' fill='none' stroke='%23D5A71C' stroke-opacity='.22'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1A2E;--sf:#15284A;--ink:#F5F0E4;--mu:#A7B6CC;--lp:#2D4F9C;--fz:#2CC4B8;--fzd:#5EE0D6;--ol:#E8BE4A;--qz:#E0584D;--ln:#24395F;--sh:0 10px 28px rgba(0,0,0,.3)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg) var(--pat);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top,0px) 0 calc(104px + env(safe-area-inset-bottom,0px))}
+h1{font:800 26px/1.2 Manrope,sans-serif;margin:0;letter-spacing:-.2px}
+h2{font:800 17px Manrope,sans-serif;margin:0 0 12px}
+.sm{font-size:13px;color:var(--mu);margin:0;line-height:1.5}
+.pg{display:none;flex-direction:column;gap:16px;padding:18px 16px;max-width:520px;margin:0 auto;animation:in .4s cubic-bezier(.2,.8,.2,1)}
+.pg.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:18px;box-shadow:var(--sh)}
+.hc{text-align:center;margin:0 0 6px}
+.hero{color:#FFF8EA;padding:46px 22px 26px;background:var(--pat),linear-gradient(165deg,var(--lp),var(--fz));border-radius:180px 180px 26px 26px/120px 120px 26px 26px;box-shadow:0 16px 36px rgba(20,33,61,.22)}
+.hero .sm{color:#E4F3F1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hr{display:flex;align-items:center;gap:18px;margin-top:20px}
+.rg{position:relative;width:120px;height:120px;flex:none}
+.rg svg{width:120px;height:120px;transform:rotate(-90deg);display:block}
+.trk{fill:none;stroke:rgba(255,255,255,.22);stroke-width:11}
+.val{fill:none;stroke:var(--ol);stroke-width:11;stroke-linecap:round;stroke-dasharray:0 314;transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rc b{font-size:26px;font-weight:800}
+.st{flex:1;display:grid;gap:10px;font-size:14px}
+.st div{display:flex;flex-direction:column;gap:1px}
+.st span{font-size:12px;color:#E4F3F1;opacity:.9}
+.st b{font-size:17px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--ol);color:var(--on);display:grid;place-items:center;font:800 16px Manrope,sans-serif;flex:none}
+.badge{font:800 12px Manrope,sans-serif;padding:5px 11px;border-radius:99px;white-space:nowrap;color:var(--on)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:99px;padding:8px 14px;font:700 13px Manrope,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.chip.on{background:var(--fz);border-color:var(--fz);color:var(--on)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:16px;padding:15px;margin-top:12px;background:var(--fz);color:var(--on);font:800 16px Manrope,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(20,168,158,.25)}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--ln);box-shadow:none}
+.btn.s{width:auto;display:inline-block;margin:0;padding:9px 14px;font-size:13px;border-radius:12px;box-shadow:none}
+.btn.q{background:var(--qz);color:#fff;box-shadow:none}
+input,select{width:100%;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);font:500 16px Manrope,sans-serif;outline:none}
+input:focus,select:focus{border-color:var(--fz)}
+label{display:block;font:700 13px Manrope,sans-serif;color:var(--mu);margin:14px 0 6px}
+.two{display:grid;grid-template-columns:1fr 118px;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.li:last-child{border-bottom:0}
+.ul{list-style:none;margin:0;padding:0}
+.ul li{position:relative;margin:0 0 10px 18px}
+.ul li:before{content:'';position:absolute;left:-17px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--ol)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.tile b{display:block;font:800 22px Manrope,sans-serif;margin-top:4px}
+.ai{font-size:15px;line-height:1.65;margin:12px 0 0;white-space:pre-line}
+.rep{white-space:pre-wrap;font:500 14px/1.6 Manrope,sans-serif;background:var(--bg);border-radius:14px;padding:14px;margin:0;border:1px solid var(--ln)}
+.ban{background:linear-gradient(120deg,var(--ol),#F2D27A);color:#2A2108;font-weight:800;border:0}
+.thr{stroke:var(--qz);stroke-dasharray:4 5;opacity:.75}
+.ln{fill:none;stroke:var(--fz);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--ol);stroke:var(--fz);stroke-width:2}
+.cap{fill:var(--mu);font:600 14px Manrope,sans-serif}
+.hidden{display:none!important}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--ln);box-shadow:0 -8px 24px rgba(20,33,61,.06)}
+.nav button{flex:1;max-width:120px;border:0;background:none;color:var(--mu);font:700 11.5px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer}
+.nav button.on{color:var(--fzd)}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:4px solid var(--bg);background:var(--ol);color:var(--on);font:800 30px/1 Manrope,sans-serif;box-shadow:0 12px 26px rgba(213,167,28,.4);cursor:pointer;z-index:11}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,18,34,.5);opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:flex-end;justify-content:center}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet>div{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--sf);border-radius:28px 28px 0 0;padding:12px 20px calc(26px + env(safe-area-inset-bottom,0px));transform:translateY(40px);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sheet.open>div{transform:none}
+.grab{width:46px;height:5px;border-radius:9px;background:var(--ln);margin:0 auto 14px}
+.emg{position:fixed;inset:0;z-index:30;background:var(--qz);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s}
+.emg.open{opacity:1;pointer-events:auto}
+.emg .btn{background:#fff;color:var(--qz);box-shadow:none}
+.emg .btn.g{background:none;color:#fff;border-color:#fff}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width:488px;margin:0 auto;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:16px;font:700 14px Manrope,sans-serif;z-index:40;box-shadow:0 14px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<section class="pg" id="p-onb">
+  <div class="hero" style="text-align:center;padding-top:58px">
+    <p class="sm">Assalomu alaykum!</p>
+    <h1>Hamroh</h1>
+    <p class="sm" style="margin-top:8px">Diabet va gipertoniya bo'yicha raqamli hamrohingiz. Har kuni yoningizda.</p>
+  </div>
+  <div class="card">
+    <label for="o-n">Ism va familiya</label>
+    <input id="o-n" autocomplete="name" placeholder="Masalan: Dilshod Karimov">
+    <label for="o-d">Kasallik</label>
+    <select id="o-d"><option value="diabet">Diabet</option><option value="gipertoniya">Gipertoniya</option><option value="ikkalasi">Diabet va gipertoniya</option></select>
+    <label for="o-p">Shifokor telefoni (ixtiyoriy)</label>
+    <input id="o-p" type="tel" placeholder="+998 90 000 00 00">
+    <button class="btn" data-act="start">Boshlash</button>
+    <p class="sm" id="o-e" style="color:var(--qz);margin-top:10px"></p>
+    <p class="sm" style="margin-top:10px">Ilova anonim foydalanish statistikasini yuboradi (ism va telefonsiz). AI so'rovida faqat o'lchov raqamlari ismsiz yuboriladi.</p>
+  </div>
+</section>
+
+<section class="pg" id="p-home">
+  <div class="row">
+    <div><p class="sm" id="h-g"></p><h1 id="h-n"></h1></div>
+    <div class="av" id="h-av"></div>
+  </div>
+  <div class="card ban hidden" id="ban">Navro'z muborak! Bahor sog'liq bilan kelsin.</div>
+  <div class="hero">
+    <p class="sm hc" id="h-dis"></p>
+    <div class="hr">
+      <div class="rg">
+        <svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="50"/><circle class="val" id="ring" cx="60" cy="60" r="50"/></svg>
+        <div class="rc"><b id="rp">—</b><span class="sm" style="color:#E4F3F1">nazorat</span></div>
+      </div>
+      <div class="st">
+        <div><span>Qand o'rtacha</span><b id="ag">—</b></div>
+        <div><span>Sistolik o'rtacha</span><b id="ab">—</b></div>
+        <div><span>Ketma-ket kun</span><b id="sk">0</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="card hidden" id="h-aic">
+    <h2>Hamroh tushuntiradi</h2>
+    <p class="ai" id="h-ai"></p>
+    <p class="sm" style="margin-top:10px">AI umumiy tushuntirish beradi. Tashxis va dorini shifokor belgilaydi.</p>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Bugungi dorilar</h2><span class="sm" id="adh"></span></div>
+    <div id="meds"></div>
+    <div class="two" style="margin-top:12px"><input id="mn" placeholder="Dori nomi"><input id="mt" type="time" value="08:00"></div>
+    <button class="btn g" data-act="addmed">+ Dori qo'shish</button>
+  </div>
+  <div class="card" id="h-tip"></div>
+</section>
+
+<section class="pg" id="p-stats">
+  <div class="row"><h1>Tahlil</h1></div>
+  <div class="chips"><button class="chip on" data-k="glucose">Qand</button><button class="chip" data-k="bp">Qon bosimi</button></div>
+  <div class="card">
+    <p class="sm" id="s-note"></p>
+    <svg id="chart" viewBox="0 0 340 160" width="100%" height="170" style="margin-top:8px"></svg>
+    <p id="s-tr" style="margin:8px 0 0;font-weight:700"></p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span class="sm">Me'yorda</span><b id="t1">—</b></div>
+    <div class="tile"><span class="sm">Ogohlantirish</span><b id="t2">0</b></div>
+    <div class="tile"><span class="sm">O'lchov (7 kun)</span><b id="t3">0</b></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 style="margin:0">AI tahlil</h2><button class="btn s hidden" id="ai" data-act="ai">Tahlil qilish</button></div>
+    <p class="ai" id="ao"></p>
+    <p class="sm" style="margin-top:10px">Oxirgi o'lchovlar asosida umumiy tahlil. Dori va dozani shifokor belgilaydi.</p>
+  </div>
+  <div class="card"><h2>So'nggi o'lchovlar</h2><div id="hist"></div></div>
+</section>
+
+<section class="pg" id="p-tips">
+  <h1>Milliy maslahat</h1>
+  <p class="sm">O'zbek taomlari bo'yicha sodda tavsiyalar. Porsiya va tanlovga e'tibor bering.</p>
+  <div class="chips" id="dishes"></div>
+  <div class="card" id="dish-card"></div>
+  <div class="card"><h2>Har kuni</h2><div id="gen"></div></div>
+  <div class="card">
+    <h2>Hamroh'dan so'rang</h2>
+    <p class="sm">Ovqat, o'lchov yoki odatlar haqida. Dori dozasini shifokor belgilaydi.</p>
+    <div class="chips" style="margin-top:10px">
+      <button class="chip" data-q="Osh yesam qand oshadimi?">Osh yesam qand oshadimi?</button>
+      <button class="chip" data-q="Bosimim baland bo'lsa nima yeyishim kerak?">Bosim baland bo'lsa</button>
+      <button class="chip" data-q="Qandni qachon o'lchash yaxshi?">Qandni qachon o'lchash kerak?</button>
+    </div>
+    <input id="q" maxlength="300" placeholder="Savolingizni yozing" style="margin-top:12px">
+    <button class="btn" data-act="ask" id="askb">So'rash</button>
+    <p class="ai" id="qa"></p>
+  </div>
+  <p class="sm">Bu umumiy tavsiya. Dori va parhezni shifokor belgilaydi.</p>
+</section>
+
+<section class="pg" id="p-prof">
+  <h1>Profil</h1>
+  <div class="card">
+    <div class="row" style="justify-content:flex-start;margin-bottom:6px"><div class="av" id="pf-av"></div><div><b id="pf-n" style="font-size:17px"></b><p class="sm" id="pf-d"></p></div></div>
+    <label for="e-n">Ism va familiya</label><input id="e-n">
+    <label for="e-d">Kasallik</label>
+    <select id="e-d"><option value="diabet">Diabet</option><option value="gipertoniya">Gipertoniya</option><option value="ikkalasi">Diabet va gipertoniya</option></select>
+    <label for="e-p">Shifokor telefoni</label><input id="e-p" type="tel">
+    <button class="btn" data-act="saveprof">Saqlash</button>
+  </div>
+  <div class="card">
+    <h2>Shifokorga hisobot</h2>
+    <pre class="rep" id="rep"></pre>
+    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px"><button class="btn s" data-act="sms">SMS yuborish</button><button class="btn g s" data-act="copy">Nusxa olish</button></div>
+  </div>
+  <div class="card">
+    <h2>Ma'lumotlar</h2>
+    <button class="btn q" data-act="wipe" id="wipe">Hammasini o'chirish</button>
+    <p class="sm" style="margin-top:10px">Ma'lumotlar shu qurilmada saqlanadi. AI so'raganda faqat o'lchov raqamlari ismsiz serverga yuboriladi.</p>
+  </div>
+</section>
+
+<div class="sheet" id="sh-e"><div>
+  <div class="grab"></div>
+  <div class="row"><h2 style="margin:0">Yangi o'lchov</h2><button class="btn g s" data-act="close">Yopish</button></div>
+  <div class="chips" style="margin-top:14px"><button class="chip on" data-k="glucose">Qand</button><button class="chip" data-k="bp">Qon bosimi</button></div>
+  <label id="e1l" for="v1">Qand (mmol/L)</label>
+  <input id="v1" type="number" step="0.1" inputmode="decimal" placeholder="masalan 6.5">
+  <div id="bpx" class="hidden"><label for="v2">Diastolik (pastki raqam)</label><input id="v2" type="number" inputmode="numeric" placeholder="masalan 85"></div>
+  <label>Vaqt holati</label>
+  <div class="chips" id="ctx"></div>
+  <label for="nt">Izoh (ixtiyoriy)</label>
+  <input id="nt" placeholder="Masalan: yengil nonushta">
+  <button class="btn" data-act="save">Saqlash</button>
+</div></div>
+
+<div class="emg" id="emg"><div style="width:100%;max-width:420px;text-align:center">
+  <h1 style="margin-bottom:12px">Xavfli ko'rsatkich</h1>
+  <p id="emg-m" style="font-size:16px;line-height:1.6;margin:0"></p>
+  <a class="btn" href="tel:103">103 — Tez yordam</a>
+  <a class="btn" id="emg-d" href="tel:+998">Shifokorga qo'ng'iroq</a>
+  <button class="btn g" data-act="emgclose">Yopish</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="nav" id="nav">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Bosh</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Tahlil</button>
+  <button data-go="tips"><svg viewBox="0 0 24 24"><path d="M12 3c4 3 6 6 6 10a6 6 0 0 1-12 0c0-4 2-7 6-10z"/></svg>Maslahat</button>
+  <button data-go="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</button>
+</nav>
+<button class="fab" id="fab" data-act="open" aria-label="O'lchov qo'shish">+</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const $$=s=>document.querySelectorAll(s);
+const KEY='hamroh_v3';
+const KN={glucose:'Qand',bp:'Qon bosimi'};
+const DIS={diabet:'Diabet',gipertoniya:'Gipertoniya',ikkalasi:'Diabet va gipertoniya'};
+const LV={n:{t:"Me'yorda",c:'#14A89E',f:'#0B1A2E'},h:{t:'Diqqat',c:'#D5A71C',f:'#0B1A2E'},c:{t:'Xavf',c:'#B8322A',f:'#fff'},l:{t:'Juda past',c:'#B8322A',f:'#fff'}};
+const MSG={n:"Ko'rsatkich me'yorda. Shu tartibda davom eting.",h:"Ko'rsatkich yuqori. Ovqat va dori rejangizni tekshiring, shifokorga xabar bering.",c:"Ko'rsatkich juda yuqori. Shifokorga darhol murojaat qiling. Og'ir holatda 103 ga qo'ng'iroq qiling.",l:"Qand juda past. Darhol shirin ichimlik yoki qand iching, so'ng shifokorga xabar bering. Og'ir holatda 103 ga qo'ng'iroq qiling."};
+const CTX={glucose:['Och qoringa','Ovqatdan 2 soat keyin','Uyqudan oldin'],bp:['Tinch holatda','Yurganidan keyin','Dori ichgandan keyin']};
+const DISH=[
+ {n:'Non',t:["Kunlik non porsiyasini bir bo'lak bilan cheklang.","Yaxlit donli nonni tanlang: u qand darajasini sekinroq ko'taradi."]},
+ {n:'Osh',t:["Porsiyani kichik tuting, avval sabzavot salatini yeng.","Oshdan 2 soat keyin qand darajasini o'lchang."]},
+ {n:'Somsa',t:["Yog'li xamirli taomlardan kamroq yeng.","Somsani sabzavot salati bilan birga yeng."]},
+ {n:"Sho'rva",t:["Sho'rvaning yog'ini oling, sabzavotni ko'proq soling.","Go'shtning yog'siz bo'lagini tanlang."]},
+ {n:'Choy',t:["Choyni shakarsiz yoki juda kam shakar bilan iching.","Ko'k va qora choy shakarsiz eng yaxshi tanlov."]},
+ {n:'Qatiq',t:["Shakarsiz qatiq yoki ayron yaxshi tanlov.","Yog'siz yoki kam yog'li variantni tanlang."]},
+ {n:'Meva',t:["Mevani kuniga 1–2 porsiya bilan cheklang.","Sharbat o'rniga butun mevani yeng."]}
+];
+const GEN=["Ovqatdan keyin 10–15 daqiqa yengil yurish foydali (shifokor ruxsati bilan).","Kuniga 7–8 soat uyqu va muntazam o'lchov — nazoratning asosi.","Har kuni suv iching, shirin ichimliklardan saqlaning."];
+
+const fresh=()=>({p:null,m:[],meds:[],tk:{}});
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return fresh()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+let db=load();
+let K='glucose',CX='',dishSel=null,sampleFn=null,armed=false,toastTimer;
+
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>new Date(Date.now()-n*864e5);
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fv=m=>m.v1+(m.v2!=null?'/'+m.v2:'');
+const when=iso=>new Date(iso).toLocaleString('uz-UZ',{dateStyle:'short',timeStyle:'short'});
+const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const list=a=>`<ul class="ul">${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
+const dayDish=()=>DISH[new Date().getDate()%DISH.length];
+function cls(k,v1,v2){return k==='glucose'?(v1<3.9?'l':v1>=13.9?'c':v1>=10?'h':'n'):(v1>=180||v2>=120?'c':(v1>=140||v2>=90?'h':'n'))}
+
+function st7(){
+  const w=db.m.filter(m=>new Date(m.at)>=ago(7));
+  return {n:w.length,pct:w.length?Math.round(w.filter(m=>m.l==='n').length*100/w.length):null,al:w.filter(m=>m.l!=='n').length,
+    g:mean(w.filter(m=>m.k==='glucose').map(m=>m.v1)),b:mean(w.filter(m=>m.k==='bp').map(m=>m.v1))};
+}
+function adh(){
+  if(!db.meds.length) return null;
+  let d=0; for(let i=0;i<7;i++) d+=(db.tk[dk(ago(i))]||[]).length;
+  return Math.min(100,Math.round(d*100/(db.meds.length*7)));
+}
+function streak(){let n=0; while(n<365&&db.m.some(m=>dk(new Date(m.at))===dk(ago(n)))) n++; return n}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('on'),4200)}
+
+function chart(vals,lines){
+  const svg=$('chart');
+  if(vals.length<2){svg.innerHTML='<text x="14" y="84" class="cap">Grafik uchun kamida 2 ta o\'lchov kerak</text>';return}
+  const all=vals.concat(lines),lo=Math.min(...all)-1,hi=Math.max(...all)+1,W=340,H=160,P=16;
+  const X=i=>P+i*(W-2*P)/(vals.length-1), Y=v=>H-P-(v-lo)/(hi-lo)*(H-2*P);
+  const pts=vals.map((v,i)=>[X(i),Y(v)]);
+  const path='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  const area=path+'L'+X(vals.length-1)+' '+(H-P)+'L'+X(0)+' '+(H-P)+'Z';
+  svg.innerHTML='<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A89E" stop-opacity=".35"/><stop offset="1" stop-color="#14A89E" stop-opacity="0"/></linearGradient></defs>'
+    +lines.map(l=>`<line x1="0" x2="${W}" y1="${Y(l)}" y2="${Y(l)}" class="thr"/>`).join('')
+    +`<path d="${area}" fill="url(#gr)"/><path d="${path}" class="ln"/>`
+    +pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" class="dot"/>`).join('');
+}
+
+function renderMeds(){
+  const today=db.tk[dk(new Date())]||[];
+  $('meds').innerHTML=db.meds.length?db.meds.map(m=>{const ok=today.includes(m.id);return `<div class="li"><div><b>${E(m.n)}</b><div class="sm">${E(m.t)}</div></div><div class="row" style="gap:6px;justify-content:flex-end"><button class="chip${ok?' on':''}" data-med="${m.id}">${ok?'✓ Ichdim':'Ichdim'}</button><button class="chip" data-del="${m.id}" aria-label="O'chirish">×</button></div></div>`}).join(''):'<p class="sm">Dorilar qo\'shilmagan</p>';
+}
+function renderHome(){
+  const p=db.p,h=new Date().getHours(),s=st7(),a=adh(),dt=new Date(),d=dayDish();
+  $('h-g').textContent=h<11?'Xayrli tong':h<17?'Xayrli kun':'Xayrli kech';
+  $('h-n').textContent=p.n.split(' ')[0];
+  $('h-av').textContent=ini(p.n);
+  $('h-dis').textContent=DIS[p.d];
+  $('ban').classList.toggle('hidden',!(dt.getMonth()===2&&dt.getDate()>=20&&dt.getDate()<=22));
+  $('rp').textContent=s.pct==null?'—':s.pct+'%';
+  $('ring').style.strokeDasharray=(s.pct||0)*3.1416+' 314.16';
+  $('ag').textContent=s.g==null?'—':s.g.toFixed(1)+' mmol/L';
+  $('ab').textContent=s.b==null?'—':Math.round(s.b)+' mmHg';
+  $('sk').textContent=streak()+' kun';
+  $('adh').textContent=a==null?'':'7 kun: '+a+'%';
+  renderMeds();
+  $('h-tip').innerHTML=`<div class="row" style="margin-bottom:10px"><h2 style="margin:0">Milliy maslahat · ${E(d.n)}</h2><button class="btn g s" data-go="tips">Barchasi</button></div>${list(d.t)}`;
+}
+function renderTips(){
+  const cur=DISH.find(d=>d.n===dishSel)||dayDish();
+  $('dishes').innerHTML=DISH.map(d=>`<button class="chip${d.n===cur.n?' on':''}" data-dish="${E(d.n)}">${E(d.n)}</button>`).join('');
+  $('dish-card').innerHTML=`<h2>${E(cur.n)}</h2>${list(cur.t)}`;
+  $('gen').innerHTML=list(GEN);
+}
+function renderStats(){
+  const vals=db.m.filter(m=>m.k===K).slice(0,14).reverse().map(m=>m.v1);
+  $('s-note').textContent=K==='glucose'?'Qand, mmol/L. Punktir chiziqlar: past (3.9) va yuqori (10) chegara.':'Sistolik bosim, mmHg. Punktir chiziq: yuqori chegara (140).';
+  chart(vals,K==='glucose'?[3.9,10]:[140]);
+  let tr="Tendensiya uchun kamida 3 ta o'lchov kerak.";
+  if(vals.length>=3){
+    const base=mean(vals.slice(0,-1).slice(-5)),d=vals[vals.length-1]-base,th=K==='glucose'?0.8:8;
+    tr=d>th?"↑ Oshmoqda: oxirgi o'lchov o'rtachadan yuqori":d<-th?"↓ Pasaymoqda: oxirgi o'lchov o'rtachadan past":"→ Barqaror";
+  }
+  $('s-tr').textContent=tr;
+  const s=st7();
+  $('t1').textContent=s.pct==null?'—':s.pct+'%';
+  $('t2').textContent=s.al;
+  $('t3').textContent=s.n;
+  $('ai').classList.toggle('hidden',!db.m.length);
+  $('hist').innerHTML=db.m.length?db.m.slice(0,12).map(m=>`<div class="li"><div><b>${KN[m.k]}: ${fv(m)}</b><div class="sm">${when(m.at)}${m.n?' · '+E(m.n):''}</div></div><span class="badge" style="background:${LV[m.l].c};color:${LV[m.l].f}">${LV[m.l].t}</span></div>`).join(''):'<p class="sm">Hali o\'lchov yo\'q</p>';
+}
+function report(){
+  const s=st7(),l=db.m[0];
+  return [`Hamroh hisoboti — ${db.p.n}`,`Kasallik: ${DIS[db.p.d]}`,`So'nggi 7 kun: ${s.n} ta o'lchov, me'yorda ${s.pct==null?'—':s.pct+'%'}`,
+    s.g!=null?`Qand o'rtacha: ${s.g.toFixed(1)} mmol/L`:'',s.b!=null?`Sistolik o'rtacha: ${Math.round(s.b)} mmHg`:'',
+    `Ogohlantirishlar: ${s.al}`,l?`Oxirgi: ${KN[l.k]} ${fv(l)} (${LV[l.l].t})`:''].filter(Boolean).join('\n');
+}
+function renderProf(){
+  const p=db.p;
+  $('pf-av').textContent=ini(p.n);$('pf-n').textContent=p.n;$('pf-d').textContent=DIS[p.d];
+  $('e-n').value=p.n;$('e-d').value=p.d;$('e-p').value=p.ph||'';
+  $('rep').textContent=report();
+}
+
+const R={home:renderHome,stats:renderStats,tips:renderTips,prof:renderProf};
+function go(p){
+  $$('.pg').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===p));
+  window.scrollTo(0,0);
+  $('fab').style.display=(db.p&&(p==='home'||p==='stats'))?'block':'none';
+  if(R[p]) R[p]();
+}
+function boot(){
+  const has=!!db.p;
+  $('nav').style.display=has?'flex':'none';
+  go(has?'home':'onb');
+}
+function setK(k){
+  K=k;
+  $$('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('e1l').textContent=k==='bp'?'Sistolik (yuqori raqam)':'Qand (mmol/L)';
+  $('v1').placeholder=k==='bp'?'masalan 120':'masalan 6.5';
+  $('bpx').classList.toggle('hidden',k!=='bp');
+  $('ctx').innerHTML=CTX[k].map(c=>`<button class="chip" data-c="${E(c)}">${E(c)}</button>`).join('');
+  CX='';
+  renderStats();
+}
+function ctxPick(c){CX=CX===c?'':c;$$('#ctx .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===CX))}
+function medTake(id){const k=dk(new Date()),L=db.tk[k]||[];db.tk[k]=L.includes(id)?L.filter(x=>x!==id):[...L,id];save();renderHome()}
+function medDel(id){db.meds=db.meds.filter(m=>m.id!==id);save();renderHome()}
+function emergency(v1,v2,l){
+  $('emg-m').textContent=`${KN[K]}: ${fv({v1,v2})}. ${MSG[l]}`;
+  const ph=db.p&&db.p.ph,d=$('emg-d');
+  d.style.display=ph?'block':'none';
+  if(ph) d.href='tel:'+ph.replace(/[^\d+]/g,'');
+  $('emg').classList.add('open');
+}
+
+const ACT={
+  open(){setK(K);$('sh-e').classList.add('open')},
+  close(){$('sh-e').classList.remove('open')},
+  emgclose(){$('emg').classList.remove('open')},
+  start(){
+    const n=$('o-n').value.trim();
+    if(n.length<2){$('o-e').textContent='Ism va familiyani kiriting';return}
+    db.p={n:n,d:$('o-d').value,ph:$('o-p').value.trim()};save();track('new',db.p.d);boot();
+  },
+  save(){
+    const v1=parseFloat($('v1').value),v2=K==='bp'?parseFloat($('v2').value):null;
+    let err='';
+    if(K==='glucose') err=(v1>=0.5&&v1<=50)?'':'Qand mmol/L da kiriting, masalan 6.5';
+    else if(!(v2>0)) err='Qon bosimi uchun ikkala raqam ham kerak';
+    else err=(v1>=50&&v1<=300&&v2>=30&&v2<=200)?'':"Qon bosimi qiymatlarini tekshiring";
+    if(err){toast(err);return}
+    const cx=CX,l=cls(K,v1,v2),note=[CX,$('nt').value.trim()].filter(Boolean).join(' · ');
+    db.m.unshift({k:K,v1:v1,v2:v2,l:l,n:note,at:new Date().toISOString()});save();
+    $('v1').value='';$('v2').value='';$('nt').value='';
+    ACT.close();
+    setK(K);
+    renderHome();
+    if(l==='c'||l==='l') emergency(v1,v2,l); else toast(MSG[l]);
+    track('meas',K+'-'+l); if(l==='c'||l==='l') track('emg',K);
+    explain({k:K,a:v1,b:v2,l:l,c:cx});
+  },
+  addmed(){
+    const n=$('mn').value.trim();
+    if(!n){toast('Dori nomini kiriting');return}
+    db.meds.push({id:Date.now(),n:n,t:$('mt').value});save();$('mn').value='';renderHome();
+  },
+  saveprof(){
+    const n=$('e-n').value.trim();
+    if(n.length<2){toast('Ism va familiyani kiriting');return}
+    db.p={n:n,d:$('e-d').value,ph:$('e-p').value.trim()};save();renderProf();renderHome();toast('Saqlandi');
+  },
+  sms(){
+    const ph=db.p.ph;
+    if(!ph){toast('Avval shifokor telefonini kiriting');return}
+    location.href='sms:'+ph.replace(/\s/g,'')+'?body='+encodeURIComponent(report());
+  },
+  copy(){
+    const t=report();
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('Nusxa olindi')).catch(()=>toast('Matnni tanlab nusxalang'))}
+    else toast('Matnni tanlab nusxalang');
+  },
+  wipe(){
+    if(!armed){armed=true;$('wipe').textContent="Tasdiqlang: hammasi o'chadi";return}
+    db=fresh();save();armed=false;$('wipe').textContent="Hammasini o'chirish";
+    toast("Ma'lumotlar o'chirildi");boot();
+  },
+  async ai(){
+    if(!db.m.length){toast("Avval o'lchov kiriting");return}
+    const b=$('ai');b.disabled=true;$('ao').textContent='Hamroh tahlil qilmoqda…';
+    try{$('ao').textContent=(await callAI({mode:'trend',hist:hx()})).text}
+    catch(e){$('ao').textContent='';toast(aiErr(e))}
+    b.disabled=false;
+  },
+  async ask(){
+    const q=$('q').value.trim();
+    if(q.length<3){toast('Savolni yozing');return}
+    const b=$('askb');b.disabled=true;$('qa').textContent='Hamroh o\'ylayapti…';
+    try{$('qa').textContent=(await callAI({mode:'ask',q:q,hist:hx().slice(0,6)})).text}
+    catch(e){$('qa').textContent='';toast(aiErr(e))}
+    b.disabled=false;
+  }
+};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-k],[data-c],[data-med],[data-del],[data-act],[data-dish],[data-q]');
+  if(!t) return;
+  const d=t.dataset;
+  if(d.go) return go(d.go);
+  if(d.k) return setK(d.k);
+  if(d.c) return ctxPick(d.c);
+  if(d.med) return medTake(+d.med);
+  if(d.del) return medDel(+d.del);
+  if(d.dish){dishSel=d.dish;return renderTips()}
+  if(d.q){$('q').value=d.q;return}
+  if(d.act&&ACT[d.act]) return ACT[d.act]();
+});
+$('sh-e').addEventListener('click',e=>{if(e.target.id==='sh-e')ACT.close()});
+
+const fired=new Set();
+setInterval(()=>{
+  const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  db.meds.forEach(m=>{const key=dk(d)+m.id;if(m.t===hm&&!fired.has(key)){fired.add(key);toast('Dori vaqti: '+m.n)}});
+},30000);
+
+/* ===== Server aloqasi: AI va anonim statistika ===== */
+// Brauzerda (Netlify) nisbiy yo'l, Android APK ichida to'liq manzil ishlatiladi.
+const API=location.protocol.indexOf('http')===0?'':'https://funny-paprenjak-ea5d3b.netlify.app';
+const rid=()=>(Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,8)).replace(/[^a-z0-9]/g,'a');
+let DID='';
+try{DID=localStorage.getItem('hamroh_did')||'';if(!/^[a-z0-9]{6,20}$/.test(DID)){DID=rid();localStorage.setItem('hamroh_did',DID)}}catch(e){DID=rid()}
+let SID=rid(),T0=Date.now(),left=false;
+function track(type,extra){
+  try{
+    const b=JSON.stringify({d:DID,s:SID,t:type,x:extra||''});
+    if(navigator.sendBeacon&&navigator.sendBeacon(API+'/api/track',new Blob([b],{type:'text/plain'}))) return;
+    fetch(API+'/api/track',{method:'POST',body:b,keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function leave(){if(left)return;left=true;track('leave',String(Math.min(86400,Math.max(1,Math.round((Date.now()-T0)/1000)))))}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden') leave();
+  else if(left){SID=rid();T0=Date.now();left=false;track('open')}
+});
+addEventListener('pagehide',leave);
+track('open');
+
+const ctxOf=n=>{const all=[].concat(CTX.glucose,CTX.bp);return all.find(c=>n&&n.indexOf(c)>=0)||''};
+const hx=()=>db.m.slice(0,20).map(m=>({k:m.k,a:m.v1,b:m.v2,d:Math.round((Date.now()-new Date(m.at))/864e5),c:ctxOf(m.n)}));
+async function callAI(payload){
+  const r=await fetch(API+'/api/ai',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify(Object.assign({did:DID,sid:SID,disease:db.p&&db.p.d},payload))});
+  if(!r.ok){const e=new Error('ai');e.status=r.status;throw e}
+  return r.json();
+}
+const aiErr=e=>e&&e.status===429?"Bugungi AI so'rovlar limiti tugadi. Ertaga urinib ko'ring.":"AI hozir javob bermadi. Internetni tekshiring.";
+let lastReading=null;
+async function explain(m){
+  const c=$('h-aic'),o=$('h-ai');
+  c.classList.remove('hidden');o.textContent='Hamroh tahlil qilmoqda…';
+  try{o.textContent=(await callAI({mode:'explain',m:m,hist:hx().slice(1,8)})).text}
+  catch(e){o.textContent=MSG[m.l]}
+}
+
+setK('glucose');
+boot();
+</script>
+</body>
+</html>
