@@ -1,8 +1,9 @@
 [build]
-  publish = "."
-  functions = "netlify/functions"
+  command = "echo 'No build needed'"
+  publish = "public"
 
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
 
 [[redirects]]
