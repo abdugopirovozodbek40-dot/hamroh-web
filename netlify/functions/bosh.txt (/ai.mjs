@@ -1,14 +1,12 @@
 import { getStore } from "@netlify/blobs";
-// Hamroh AI: Claude API ga xavfsiz ko'prik. API kaliti faqat serverda (ANTHROPIC_API_KEY).
 
-const MODEL = () => process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40); // bir qurilmaga kuniga
+const MODEL = () => process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 40);
 const ID = /^[a-z0-9]{6,20}$/;
 const DIS = { diabet: "Diabet", gipertoniya: "Gipertoniya", ikkalasi: "Diabet va gipertoniya" };
 const KN = { glucose: "Qand (mmol/L)", bp: "Qon bosimi (mmHg)" };
 const LV = { n: "me'yorda", h: "diqqat (yuqori)", c: "XAVFLI (juda yuqori)", l: "XAVFLI (juda past)" };
 
-// Ilovadagi chegaralar bilan bir xil (namunaviy, shifokor tasdiqlashi kerak)
 const cls = (k, a, b) =>
   k === "glucose"
     ? a < 3.9 ? "l" : a >= 13.9 ? "c" : a >= 10 ? "h" : "n"
@@ -50,6 +48,12 @@ function histLines(hist) {
   }).filter(Boolean).join("\n");
 }
 
+const store = () => getStore("hamroh-events");
+const LIB_ID = /^[a-z0-9]{6,20}$/;
+const LIB_EX = /^[a-z0-9-]{0,16}$/;
+const ALL_TYPES = new Set(["open", "leave", "new", "meas", "emg", "ai"]);
+const dayOf = (ts) => new Date(ts + 5 * 36e5).toISOString().slice(0, 10);
+
 async function overLimit(did) {
   const key = `rl/${dayOf(Date.now())}/${did}`;
   const st = store();
@@ -58,20 +62,6 @@ async function overLimit(did) {
   await st.set(key, String(n + 1));
   return false;
 }
-
-// Anonim hodisalar jurnali (Netlify Blobs).
-// Har bir hodisa alohida kalit: KUN/VAQT_TUR_QURILMA_SESSIYA_QOSHIMCHA
-// Ma'lumotning o'zi kalit ichida turadi, shuning uchun admin panel tez ishlaydi.
-
-const store = () => getStore("hamroh-events");
-
-const LIB_ID = /^[a-z0-9]{6,20}$/;
-const LIB_EX = /^[a-z0-9-]{0,16}$/;
-const CLIENT_TYPES = new Set(["open", "leave", "new", "meas", "emg"]);
-const ALL_TYPES = new Set([...CLIENT_TYPES, "ai"]);
-
-// Toshkent vaqti (UTC+5) bo'yicha kun
-const dayOf = (ts) => new Date(ts + 5 * 36e5).toISOString().slice(0, 10);
 
 async function logEvent({ d, s, t, x }, ts = Date.now()) {
   if (!ALL_TYPES.has(t) || !LIB_ID.test(String(d)) || !LIB_ID.test(String(s))) return false;
@@ -86,6 +76,7 @@ const CORS = {
   "access-control-allow-headers": "content-type, x-admin-key",
   "access-control-allow-methods": "GET, POST, OPTIONS",
 };
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
@@ -95,7 +86,7 @@ const json = (obj, status = 200) =>
 export default async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
-  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "no_key" }, 503);
+  if (!process.env.GEMINI_API_KEY) return json({ error: "no_key" }, 503);
 
   const raw = await req.text();
   if (raw.length > 6000) return json({ error: "size" }, 413);
@@ -116,6 +107,7 @@ export default async (req) => {
     const c = ["Och qoringa", "Ovqatdan 2 soat keyin", "Uyqudan oldin", "Tinch holatda", "Yurganidan keyin", "Dori ichgandan keyin"].includes(m.c) ? m.c : "";
     latest = `LATEST READING: ${KN[m.k]} = ${a}${bb != null ? "/" + bb : ""} | level: ${LV[level]}${c ? " | context: " + c : ""}`;
   }
+
   let question = "";
   if (mode === "ask") {
     question = String(b.q || "").replace(/[<>]/g, " ").trim().slice(0, 300);
@@ -136,25 +128,20 @@ export default async (req) => {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 24000);
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL()}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+    const r = await fetch(url, {
       method: "POST",
       signal: ctrl.signal,
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        model: MODEL(),
-        max_tokens: 450,
-        temperature: 0.3,
-        system: SYSTEM,
-        messages: [{ role: "user", content: user }],
+        systemInstruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: 450, temperature: 0.3 },
       }),
     });
-    if (!r.ok) { console.error("anthropic", r.status, (await r.text()).slice(0, 300)); return json({ error: "upstream" }, 502); }
+    if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 300)); return json({ error: "upstream" }, 502); }
     const data = await r.json();
-    let text = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
+    let text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("\n").trim();
     if (!text) return json({ error: "empty" }, 502);
     if ((level === "c" || level === "l") && !/103/.test(text)) {
       text = "Darhol 103 ga qo'ng'iroq qiling yoki shifokorga murojaat qiling. " + text;
@@ -162,7 +149,7 @@ export default async (req) => {
     logEvent({ d: b.did, s: b.sid, t: "ai", x: mode }).catch(() => {});
     return json({ text, level });
   } catch (e) {
-    console.error("ai", e?.name || e);
+    console.error("gemini", e?.name || e);
     return json({ error: e?.name === "AbortError" ? "timeout" : "fail" }, 504);
   } finally {
     clearTimeout(timer);
@@ -170,3 +157,4 @@ export default async (req) => {
 };
 
 export const config = { path: "/api/ai" };
+
